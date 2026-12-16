@@ -1,9 +1,19 @@
-# danielpetrov.net
+# hemsida
 
-Personal website of Daniel Petrov, in Swedish and English. Plain HTML, CSS and JavaScript with no build step.
+Daniel Petrovs personliga hemsida, på svenska och engelska. Ren HTML, CSS och JavaScript utan byggsteg.
 
-- `index.html`: the text, with both languages side by side (`lang="sv"` and `lang="en"`)
-- `style.css`: colours, type and layout
-- `script.js`: the interactive phone and the language switch
+- `public/`: allt som publiceras
+- `public/_headers`: säkerhetsinställningar som Cloudflare läser
+- `wrangler.jsonc`: inställningar för Cloudflare
 
-Open `index.html` in a browser to view the site.
+## Publicera på Cloudflare
+
+1. Öppna Workers & Pages i Cloudflare och skapa en applikation från ett Git-repo.
+2. Välj repot `hemsida`.
+3. Lämna byggkommandot tomt och använd `npx wrangler deploy` som deploy-kommando.
+
+Därefter publiceras varje ändring på `main` automatiskt. En egen domän läggs till under projektets inställningar.
+
+## Köra lokalt
+
+`npx wrangler dev`
