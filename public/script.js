@@ -8,17 +8,17 @@
   // Phone layers from bottom to top. Artwork is drawn flat (190 x 330) and tilted below.
   const layers = [
     { id: 'repair', art: '<rect class="part" x="18" y="18" width="62" height="62" rx="16"/><circle class="part" cx="112" cy="36" r="9"/>',
-      sv: ['Laga', 'Jag har felsökt och reparerat mobiler och surfplattor.'],
-      en: ['Repair', 'I have diagnosed and repaired phones and tablets.'] },
+      sv: ['Reparation', 'Jag har felsökt och reparerat mobiler och surfplattor.'],
+      en: ['Repairs', 'I have diagnosed and repaired phones and tablets.'] },
     { id: 'play', art: '<rect class="part" x="28" y="80" width="134" height="200" rx="10"/><rect class="part" x="75" y="52" width="40" height="18" rx="4"/>',
-      sv: ['Spela', 'Jag bygger egna spel och mindre program.'],
-      en: ['Play', 'I build my own games and small programs.'] },
+      sv: ['Spel', 'Jag bygger egna spel och mindre program.'],
+      en: ['Games', 'I build my own games and small programs.'] },
     { id: 'build', art: '<rect class="part" x="62" y="112" width="70" height="70" rx="5"/><rect class="part" x="22" y="26" width="46" height="34" rx="4"/><rect class="part" x="118" y="250" width="48" height="50" rx="4"/><path class="trace" d="M97 112V44H68M62 147H24V290H118M132 147H166V250M97 182V230"/>',
-      sv: ['Bygga', 'Jag programmerar i Python och arbetar med AI och språkmodeller.'],
-      en: ['Build', 'I program in Python and work with AI and language models.'] },
+      sv: ['Utveckling', 'Jag programmerar i Python och arbetar med AI och språkmodeller.'],
+      en: ['Development', 'I program in Python and work with AI and language models.'] },
     { id: 'talk', art: '<rect class="part" x="68" y="14" width="54" height="11" rx="5.5"/><rect class="part" x="22" y="60" width="104" height="40" rx="14"/><rect class="part" x="64" y="114" width="104" height="58" rx="14"/><rect class="part" x="22" y="186" width="78" height="40" rx="14"/>',
-      sv: ['Prata', 'Jag har sålt webbplatser och SEO, och förklarar gärna teknik enkelt.'],
-      en: ['Talk', 'I have sold websites and SEO, and I like explaining technology simply.'] },
+      sv: ['Försäljning', 'Jag har sålt webbplatser och SEO, och förklarar gärna teknik enkelt.'],
+      en: ['Sales', 'I have sold websites and SEO, and I like explaining technology simply.'] },
   ];
   let selected = 'build';
 

@@ -2,5 +2,5 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "hemsida",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public", "not_found_handling": "404-page" }
 }

@@ -13,6 +13,13 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 "Schi
 /* Both languages are in the page; only the active one is shown. */
 html[lang="sv"] body [lang="en"], html[lang="en"] body [lang="sv"] { display: none; }
 
+/* The network sits behind everything and steps back once the reader scrolls on. */
+#network { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+@supports (animation-timeline: scroll()) {
+  #network { animation: recede linear both; animation-timeline: scroll(root); animation-range: 0 70vh; }
+  @keyframes recede { to { opacity: .4; } }
+}
+
 .wrap { max-width: 1140px; margin-inline: auto; padding-inline: max(5vw, 20px); }
 h1, h2, h3, p, ul { margin: 0; padding: 0; font-weight: 400; }
 h1 { font-size: clamp(40px, 5vw, 64px); font-weight: 500; line-height: 1.06; letter-spacing: -.025em; text-wrap: balance; }
@@ -52,7 +59,7 @@ button:hover { color: var(--ink); }
 .layer.on .edge { fill: #56748f; stroke: none; }
 .layer.on .part { fill: #0e1012; fill-opacity: .8; }
 .layer.on .trace { stroke: #0e1012; stroke-opacity: .8; }
-#parts { display: flex; flex-wrap: wrap; gap: 4px 26px; }
+#parts { display: flex; flex-wrap: wrap; gap: 4px clamp(16px, 2vw, 26px); }
 #parts [aria-pressed="true"] { color: var(--accent); }
 #story { margin-top: 8px; min-height: 4.8em; max-width: 46ch; color: var(--soft); }
 
@@ -63,11 +70,16 @@ button:hover { color: var(--ink); }
 .row li + li { margin-top: 20px; }
 .row li p { color: var(--soft); }
 .big { font-size: clamp(24px, 3vw, 36px); line-height: 1.3; letter-spacing: -.015em; }
+.missing { padding-block: clamp(80px, 18vh, 200px); }
 footer { padding-bottom: clamp(72px, 10vw, 130px) !important; }
 
 @media (max-width: 760px) {
   .hero, .row { grid-template-columns: minmax(0, 1fr); }
   .row li { display: block; }
+}
+@media (max-width: 480px) {
+  #parts { column-gap: 14px; }
+  #parts button { font-size: 15px; padding: 0; }
 }
 
 /* Motion is only added for visitors who have not asked for less of it. */
@@ -75,7 +87,6 @@ footer { padding-bottom: clamp(72px, 10vw, 130px) !important; }
   @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
   @keyframes fade { from { opacity: 0; } }
   @keyframes open { from { transform: translateY(var(--from)); } }
-  @keyframes float { to { transform: translateY(-9px); } }
   @keyframes draw { from { transform: scaleX(0); } }
 
   header { animation: fade .8s both; }
@@ -85,7 +96,6 @@ footer { padding-bottom: clamp(72px, 10vw, 130px) !important; }
   .intro > :nth-child(4) { animation-delay: .3s; }
   .explore { animation: fade .7s .25s both; }
   .slot { animation: open 1.2s .5s var(--ease) both; }
-  #phone { animation: float 4s 1.8s ease-in-out infinite alternate; }
   #story.swap { animation: rise .45s var(--ease); }
 
   /* Sections rise as they scroll into view. Browsers without support just show them. */
