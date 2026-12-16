@@ -1,76 +1,53 @@
 {
   const root = document.documentElement;
-  const graph = document.getElementById('graph');
-  const result = document.getElementById('result');
+  const phone = document.getElementById('phone');
+  const parts = document.getElementById('parts');
+  const story = document.getElementById('story');
   const langButton = document.getElementById('lang');
 
-  // Each node lists the nodes that are built from it.
-  const docs = { A: ['s1'], B: ['s1', 's2'], C: ['s2'], D: ['s3'], E: ['s3', 's4'], F: ['s4'] };
-  const summaries = { s1: ['t1'], s2: ['t1'], s3: ['t2'], s4: ['t2'] };
-  const at = {
-    A: [45, 440], B: [139, 440], C: [233, 440], D: [327, 440], E: [421, 440], F: [515, 440],
-    s1: [92, 255], s2: [217, 255], s3: [343, 255], s4: [468, 255],
-    t1: [155, 85], t2: [405, 85],
-  };
-  const words = {
-    sv: { rows: ['Översikter', 'Sammanfattningar'], doc: 'Dokument',
-      result: (d, n, all) => `Dokument ${d} ändras: ${n} av ${all} texter görs om. Resten står kvar.` },
-    en: { rows: ['Overviews', 'Summaries'], doc: 'Document',
-      result: (d, n, all) => `Document ${d} changes: ${n} of ${all} texts are redone. The rest stay as they are.` },
-  };
-  let selected = 'B';
+  // Phone layers from bottom to top. Artwork is drawn flat (190 x 330) and tilted below.
+  const layers = [
+    { id: 'repair', art: '<rect class="part" x="18" y="18" width="62" height="62" rx="16"/><circle class="part" cx="112" cy="36" r="9"/>',
+      sv: ['Laga', 'Jag har felsökt och reparerat mobiler och surfplattor på Fix My Phone, och gett kunder råd.'],
+      en: ['Repair', 'I diagnosed and repaired phones and tablets at Fix My Phone, and advised customers.'] },
+    { id: 'play', art: '<rect class="part" x="28" y="80" width="134" height="200" rx="10"/><rect class="part" x="75" y="52" width="40" height="18" rx="4"/>',
+      sv: ['Spela', 'Jag bygger egna spel och mindre program.'],
+      en: ['Play', 'I build my own games and small programs.'] },
+    { id: 'build', art: '<rect class="part" x="62" y="112" width="70" height="70" rx="5"/><rect class="part" x="22" y="26" width="46" height="34" rx="4"/><rect class="part" x="118" y="250" width="48" height="50" rx="4"/><path class="trace" d="M97 112V44H68M62 147H24V290H118M132 147H166V250M97 182V230"/>',
+      sv: ['Bygga', 'Jag programmerar i Python och arbetar med AI och språkmodeller, just nu som medgrundare och CTO på Raggyu.'],
+      en: ['Build', 'I program in Python and work with AI and language models, currently as co-founder and CTO of Raggyu.'] },
+    { id: 'talk', art: '<rect class="part" x="68" y="14" width="54" height="11" rx="5.5"/><rect class="part" x="22" y="60" width="104" height="40" rx="14"/><rect class="part" x="64" y="114" width="104" height="58" rx="14"/><rect class="part" x="22" y="186" width="78" height="40" rx="14"/>',
+      sv: ['Prata', 'Jag har sålt webbplatser och SEO direkt till företag. Jag gillar att förstå vad någon behöver och förklara teknik enkelt.'],
+      en: ['Talk', 'I sold websites and SEO directly to businesses. I like understanding what someone needs and explaining technology simply.'] },
+  ];
+  let selected = 'repair';
 
-  const links = Object.entries({ ...docs, ...summaries }).flatMap(([from, to]) => to.map(t => [from, t]));
-
-  const line = ([from, to]) => {
-    const [x1, y1] = at[from], [x2, y2] = at[to];
-    const start = y1 - 36, end = y2 + 36, mid = (start + end) / 2;
-    return `<path data-from="${from}" data-to="${to}" d="M${x1} ${start}C${x1} ${mid} ${x2} ${mid} ${x2} ${end}"/>`;
-  };
-  const textCard = (id, w) => {
-    const [x, y] = at[id];
-    return `<g data-id="${id}"><rect x="${x - w / 2}" y="${y - 36}" width="${w}" height="72" rx="7"/>` +
-      [0.7, 0.55, 0.32].map((s, i) =>
-        `<rect class="bar" x="${x - w / 2 + 14}" y="${y - 18 + i * 15}" width="${(w - 14) * s}" height="5"/>`).join('') + '</g>';
-  };
-  const docCard = id => {
-    const [x, y] = at[id];
-    return `<g class="doc" data-id="${id}" role="button" tabindex="0"><rect x="${x - 34}" y="${y - 36}" width="68" height="84" rx="7"/>` +
-      `<text x="${x}" y="${y + 16}">${id}</text></g>`;
-  };
-
-  graph.innerHTML = links.map(line).join('') +
-    Object.keys(summaries).map(id => textCard(id, 104)).join('') +
-    ['t1', 't2'].map(id => textCard(id, 170)).join('') +
-    Object.keys(docs).map(docCard).join('') +
-    [32, 162].map(y => `<text class="row" x="280" y="${y}"></text>`).join('');
+  const tilt = y => `matrix(.87 .4 -.87 .4 292 ${y})`;
+  phone.innerHTML = layers.map((l, i) => {
+    const y = 268 - i * 80;
+    return `<g class="layer" data-id="${l.id}">` +
+      `<rect class="edge" width="190" height="330" rx="26" transform="${tilt(y + 11)}"/>` +
+      `<g transform="${tilt(y)}"><rect class="face" width="190" height="330" rx="26"/>${l.art}</g></g>`;
+  }).join('');
+  parts.innerHTML = layers.map(l => `<button type="button" data-id="${l.id}"></button>`).join('');
 
   const update = () => {
-    const w = words[root.lang];
-    const changed = new Set([selected]);
-    const visit = id => (docs[id] || summaries[id] || []).forEach(next => { changed.add(next); visit(next); });
-    visit(selected);
-
-    graph.querySelectorAll('[data-id]').forEach(g => g.classList.toggle('on', changed.has(g.dataset.id)));
-    graph.querySelectorAll('path').forEach(p => p.classList.toggle('on', changed.has(p.dataset.from)));
-    graph.querySelectorAll('.doc').forEach(g => {
-      g.setAttribute('aria-pressed', g.dataset.id === selected);
-      g.setAttribute('aria-label', `${w.doc} ${g.dataset.id}`);
+    const lang = root.lang;
+    phone.querySelectorAll('.layer').forEach(g => g.classList.toggle('on', g.dataset.id === selected));
+    parts.querySelectorAll('button').forEach((b, i) => {
+      b.textContent = layers[i][lang][0];
+      b.setAttribute('aria-pressed', b.dataset.id === selected);
     });
-    graph.querySelectorAll('.row').forEach((t, i) => { t.textContent = w.rows[i]; });
-    result.textContent = w.result(selected, changed.size - 1, Object.keys(summaries).length + 2);
-    langButton.textContent = root.lang === 'sv' ? 'English' : 'Svenska';
-    langButton.lang = '';
+    story.textContent = layers.find(l => l.id === selected)[lang][1];
+    langButton.textContent = lang === 'sv' ? 'English' : 'Svenska';
   };
 
-  const pick = e => {
-    const doc = e.target.closest('.doc');
-    if (doc) { selected = doc.dataset.id; update(); }
-  };
-  graph.addEventListener('click', pick);
-  graph.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); }
-  });
+  for (const area of [phone, parts]) {
+    area.addEventListener('click', e => {
+      const hit = e.target.closest('[data-id]');
+      if (hit) { selected = hit.dataset.id; update(); }
+    });
+  }
 
   langButton.addEventListener('click', () => {
     root.lang = root.lang === 'sv' ? 'en' : 'sv';
